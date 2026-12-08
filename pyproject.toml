@@ -1,0 +1,19 @@
+[project]
+name = "chinatravel"
+version = "0.1.0"
+description = "TPCAgent: the Antarctic penguins Phase-2 travel planner"
+requires-python = ">=3.12"
+dependencies = [
+    "datasets==3.3.2",
+    "func-timeout==4.3.5",
+    "fuzzywuzzy==0.18.0",
+    "geographiclib>=1.52,<3",
+    "geopy==2.4.1",
+    "json-repair==0.30.0",
+    "jsonschema==4.23.0",
+    "numpy==1.26.4",
+    "pandas==2.2.3",
+    "requests>=2.32,<3",
+    "scikit-learn==1.5.2",
+    "tqdm==4.66.6",
+]

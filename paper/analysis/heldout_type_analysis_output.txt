@@ -1,0 +1,213 @@
+# INPUT CHECKSUMS (sha256)
+  phase2_competition_test.csv  fbc3379e930c6fc22071bbd2fedaf7c4d34d47cc3a157e8db22cffeb99715447
+  phase2_part-00000.csv        b29f83271a374a4131ed30254e36ccc700beae953350c34baeed2fd271f1f42c
+  phase2_part-00001.csv        5dd3ed1f5a07a1d216f1a70d4b5d560fdf4e61d128de7d2f7eec56476348b5ef
+  familiarization json files: 100
+
+# 1. HELD-OUT SPLIT (competition_test)
+  records                     : 100
+  executable constraint inst. : 1375
+  instances per query         : 13.75
+  min / median / max per query: 9 / 14.0 / 17
+  distinct constraint types   : 53
+
+# 2. SIGNATURE MAP built from competition_test only
+  distinct signatures        : 200
+  multi-label signatures     : 2
+    labels={'attraction_time_window': 15, 'accommodation_time_window': 14}
+    sig=result = False for activity in allactivities ( plan ) : if activity_type ( activity ) == <STR> and activity_position ( activity ) == <STR> : if activity_start_time ( activity ) >= <STR> and activity_end_time ( activity ) <= <STR> : result = True
+    labels={'attraction_exact_time': 19, 'accommodation_exact_time': 16}
+    sig=result = False for activity in allactivities ( plan ) : if activity_type ( activity ) == <STR> and activity_position ( activity ) == <STR> : if activity_start_time ( activity ) == <STR> and activity_end_time ( activity ) == <STR> : result = True
+
+# 2. SIGNATURE MAP built from full 2,000-record split
+  distinct signatures        : 1691
+  multi-label signatures     : 2
+    labels={'attraction_time_window': 307, 'accommodation_time_window': 219}
+    sig=result = False for activity in allactivities ( plan ) : if activity_type ( activity ) == <STR> and activity_position ( activity ) == <STR> : if activity_start_time ( activity ) >= <STR> and activity_end_time ( activity ) <= <STR> : result = True
+    labels={'attraction_exact_time': 450, 'accommodation_exact_time': 299}
+    sig=result = False for activity in allactivities ( plan ) : if activity_type ( activity ) == <STR> and activity_position ( activity ) == <STR> : if activity_start_time ( activity ) == <STR> and activity_end_time ( activity ) == <STR> : result = True
+
+# 3. FAMILIARIZATION SPLIT, labelled through the 'competition_test' signature map
+  records                     : 100
+  executable constraint inst. : 1109
+  instances per query         : 11.09
+  min / max per query         : 9 / 13
+  instances matched to a type : 1086
+  instances with NO signature : 23 (5 distinct signatures)
+  instances on multi-label sig: 97
+  distinct familiarization types: 28
+    UNMATCHED x8: attraction_type_set = set ( ) for activity in allactivities ( plan ) : if activity_type ( activity ) == <STR> : attraction_type_set . add ( attraction_type ( ac
+    UNMATCHED x5: attraction_name_set = set ( ) for activity in allactivities ( plan ) : if activity_type ( activity ) == <STR> : attraction_name_set . add ( activity_position ( 
+    UNMATCHED x4: inner_city_transportation_set = set ( ) for activity in allactivities ( plan ) : if activity_transports ( activity ) != [ ] : inner_city_transportation_set . ad
+    UNMATCHED x3: restaurant_type_set = set ( ) for activity in allactivities ( plan ) : if activity_type ( activity ) in [ <STR> , <STR> , <STR> ] : restaurant_type_set . add ( 
+    UNMATCHED x3: intercity_transport_set = set ( ) for activity in allactivities ( plan ) : if activity_type ( activity ) in [ <STR> , <STR> ] : intercity_transport_set . add ( 
+
+# 3. FAMILIARIZATION SPLIT, labelled through the 'full' signature map
+  records                     : 100
+  executable constraint inst. : 1109
+  instances per query         : 11.09
+  min / max per query         : 9 / 13
+  instances matched to a type : 1109
+  instances with NO signature : 0 (0 distinct signatures)
+  instances on multi-label sig: 97
+  distinct familiarization types: 28
+
+# 4. SPLIT COMPARISON (familiarization labelled via the 'full' map)
+  held-out distinct types     : 53
+  familiarization distinct    : 28
+  familiarization types absent from held out: 0 []
+  types ADDED by the held-out split          : 25
+  instances of the added types: 830 of 1375  (60.36%)
+  held-out queries carrying >=1 added type   : 100 of 100
+
+# 5. THE 53 HELD-OUT TYPES  (instances, queries, added?)
+  either_requirement                   140    80  ADDED
+  trip_days                            100   100  familiar
+  people_number                        100   100  familiar
+  tickets_match_people                 100   100  familiar
+  cross_category_order                 100    67  ADDED
+  daily_budget                          61    52  ADDED
+  attraction_count_on_day               59    48  ADDED
+  required_meals_on_day                 44    40  ADDED
+  attraction_pair_on_day                43    37  ADDED
+  inner_transport_mode_count            40    38  ADDED
+  attraction_order                      34    28  ADDED
+  forbidden_inner_transport_modes       28    28  familiar
+  innercity_travel_time_budget          27    27  ADDED
+  total_attraction_count                23    23  ADDED
+  forbidden_attraction_types            23    23  familiar
+  forbidden_restaurant_types            22    22  familiar
+  forbidden_accommodation_types         22    22  familiar
+  forbidden_depart_transport            21    21  ADDED
+  outbound_departure_deadline           20    20  ADDED
+  free_attraction_count_minimum         20    20  ADDED
+  attraction_duration_minimum           20    20  ADDED
+  walking_distance_budget               19    19  ADDED
+  forbidden_return_transport            19    19  ADDED
+  attraction_exact_time                 19    18  ADDED
+  return_departure_earliest             19    19  ADDED
+  restaurant_exact_time                 18    17  ADDED
+  forbidden_accommodation_names         16    16  familiar
+  accommodation_exact_time              16    16  ADDED
+  distinct_accommodation_count          16    16  ADDED
+  attraction_time_window                15    15  familiar
+  forbidden_attraction_names            14    14  familiar
+  restaurant_on_day                     14    14  ADDED
+  forbidden_restaurant_names            14    14  familiar
+  accommodation_time_window             14    14  ADDED
+  attraction_on_day                     13    13  ADDED
+  required_restaurant_names             12    12  familiar
+  accommodation_on_day                  11    11  ADDED
+  accommodation_budget                  10    10  familiar
+  restaurant_time_window                 9     8  familiar
+  restaurant_budget                      8     8  familiar
+  total_budget                           7     7  familiar
+  inner_transport_modes_subset           7     7  familiar
+  required_accommodation_types           6     6  familiar
+  intercity_modes_include                4     4  familiar
+  required_attraction_names              4     4  familiar
+  required_restaurant_types              4     4  familiar
+  innercity_budget                       4     4  familiar
+  required_attraction_types              4     4  familiar
+  required_accommodation_names           3     3  familiar
+  room_count                             3     3  familiar
+  taxi_cars                              3     3  familiar
+  attraction_budget                      2     2  familiar
+  room_type                              1     1  familiar
+
+# 6. THE 28 FAMILIARIZATION TYPES (instances, queries)
+  trip_days                            100   100
+  people_number                        100   100
+  tickets_match_people                 100   100
+  attraction_time_window                97    68
+  forbidden_inner_transport_modes       60    60
+  forbidden_accommodation_names         55    55
+  forbidden_restaurant_types            55    55
+  forbidden_attraction_names            54    54
+  forbidden_restaurant_names            53    53
+  restaurant_time_window                52    45
+  forbidden_accommodation_types         51    51
+  forbidden_attraction_types            49    49
+  accommodation_budget                  31    31
+  innercity_budget                      28    28
+  inner_transport_modes_subset          23    23
+  required_attraction_names             23    23
+  required_attraction_types             20    20
+  intercity_modes_include               19    19
+  required_restaurant_names             18    18
+  total_budget                          16    16
+  restaurant_budget                     16    16
+  required_accommodation_names          16    16
+  required_accommodation_types          16    16
+  taxi_cars                             13    13
+  attraction_budget                     12    12
+  required_restaurant_types             12    12
+  room_count                            11    11
+  room_type                              9     9
+
+# 7. TOP TEN ADDED TYPES  (tab:unseen)
+  either_requirement                   140    80
+  cross_category_order                 100    67
+  daily_budget                          61    52
+  attraction_count_on_day               59    48
+  required_meals_on_day                 44    40
+  attraction_pair_on_day                43    37
+  inner_transport_mode_count            40    38
+  attraction_order                      34    28
+  innercity_travel_time_budget          27    27
+  total_attraction_count                23    23
+  top-ten instance subtotal   : 571
+
+# 8. SECTION 9.3 FOOTNOTE ARITHMETIC
+  organizers' histogram: queries=100, unsatisfied instances=499
+  unsatisfied / counted = 499/1375 = 36.2909%
+  mean unsatisfied per query = 4.99
+  100 - official C-LPR 64.96 = 35.04%
+  density: held-out 13.75 vs familiarization 11.09  -> +24.0%
+
+# 4b. R5b VALIDATION on the released held-out labels
+  held-out instances on a multi-label signature : 64
+  activity_type literal agrees with the released label: 64
+  familiarization instances re-labelled by R5b:
+       59  majority-rule said attraction_time_window     literal says attraction_time_window
+       38  majority-rule said attraction_time_window     literal says accommodation_time_window
+
+# 4c. SPLIT COMPARISON UNDER R5b (the corrected labelling)
+  familiarization distinct types : 29
+  types added by the held-out set: 24
+  types that R4+majority called ADDED and R5b does not: ['accommodation_time_window']
+  instances of the added types   : 816 of 1375  (59.35%)
+  held-out queries carrying >=1 added type: 100 of 100
+  familiarization instance counts for the affected types:
+    accommodation_time_window    familiarization   38   held out   14
+    attraction_time_window       familiarization   59   held out   15
+  top ten added types under R5b (tab:unseen):
+    either_requirement                   140    80
+    cross_category_order                 100    67
+    daily_budget                          61    52
+    attraction_count_on_day               59    48
+    required_meals_on_day                 44    40
+    attraction_pair_on_day                43    37
+    inner_transport_mode_count            40    38
+    attraction_order                      34    28
+    innercity_travel_time_budget          27    27
+    total_attraction_count                23    23
+
+# 9. PUBLISHER AUDIT-REPORT CROSS-CHECK (phase2_audit_report.json)
+  records_checked              : 2000
+  official_phase2_evaluation   : 100
+  constraint_key_count         : 53
+  audit sha256 competition_test: fbc3379e930c6fc22071bbd2fedaf7c4d34d47cc3a157e8db22cffeb99715447
+  our    sha256 competition_test: fbc3379e930c6fc22071bbd2fedaf7c4d34d47cc3a157e8db22cffeb99715447
+  audit/our sha256 phase2/part-00000.csv b29f83271a374a4131ed30254e36ccc700beae953350c34baeed2fd271f1f42c / b29f83271a374a4131ed30254e36ccc700beae953350c34baeed2fd271f1f42c
+  audit/our sha256 phase2/part-00001.csv 5dd3ed1f5a07a1d216f1a70d4b5d560fdf4e61d128de7d2f7eec56476348b5ef / 5dd3ed1f5a07a1d216f1a70d4b5d560fdf4e61d128de7d2f7eec56476348b5ef
+
+# 10. COMPETITION-TIME DENOMINATOR, RECONSTRUCTED (R8)
+  redundant ORs removed, whole release : 930 across 776 records
+  of those, on the 100 evaluated uids  : 49 across 38 records
+  released instances                   : 1375
+  reconstructed competition-time count : 1424  (14.24 per query)
+  499 / 1424 = 35.0421%   -> C-LPR 64.9579
+  official C-LPR 64.96, i.e. 35.04% unsatisfied: released denominator gives 36.29%, reconstructed gives 35.04%
+  added-type mass under the reconstructed count (all removals were ORs,
+  i.e. either_requirement, an added type): 879 of 1424 = 61.73%
