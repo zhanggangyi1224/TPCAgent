@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 
 OUT = Path(__file__).resolve().parent
 COLW_IN = 250.39 / 72.27          # \columnwidth in inches
-LABELS = ["pre-verifier\nFPR 80", "+ verifier\nFPR 91",
+LABELS = ["partial verifier\nFPR 80", "+ verifier\nFPR 91",
           "+ register\nFPR 93", "+ plan repair\nFPR 98"]
 PLANNER = [15, 5, 4, 2]
 TRANSL = [4, 4, 2, 0]

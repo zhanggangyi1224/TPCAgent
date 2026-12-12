@@ -162,7 +162,10 @@ T(243, 86, "C", 8.5, "middle", it=True)
 P("M230,144.5 H238", arrow=True)
 # reflect: Checks -> LLM (dashed, gray)
 P(f"M166,90 C152,90 152,61.5 138,61.5 H75 V{ly-d+1.2}", stroke="#888", sw=0.8, dash="2.2,1.6", arrow=True, color_arrow="ahg")
-T(170, 77.5, "reflect", 8, it=True, fit=(167, 212))
+# "lect" sits on a baseline 0.01 pt lower: cairo (rsvg-convert) pulls a glyph that follows an
+# overhanging italic glyph (f, X, /) left by the overhang, and a new baseline makes it place the glyph absolutely.
+T(170, 77.5, "ref", 8, it=True, fit=(167, 212))
+T(170 + tw("ref", 8, True), 77.51, "lect", 8, it=True, fit=(167, 212))
 # DB -> Checks
 P("M214,53 V81", stroke="#888", sw=0.8, dash="2.2,1.6", arrow=True, color_arrow="ahg")
 # request text (orange dashed): Request -> Clause Verifier
@@ -245,7 +248,7 @@ def formula(cx, y, rel):
     x = cx - total / 2; start = x
     T(x, y, "{", size); x += w_open
     T(x, y, "X", size, it=True); x += w_x
-    T(x, y, "}", size); x += w_close + gap
+    T(x, y + 0.01, "}", size); x += w_close + gap  # own baseline after the italic X (see "reflect")
     P(f"M{x:.2f},{y:.2f} V{y-3.2:.2f} A{sym/2:.2f},{sym/2:.2f} 0 0 1 {x+sym:.2f},{y-3.2:.2f} V{y:.2f}", stroke="#111", sw=0.75)
     x += sym + gap
     T(x, y, "S", size, it=True); x += w_s + gap
@@ -290,7 +293,8 @@ T(400, 282, "Fallback plan", 8, "middle", fit=(371, 429))
 cube(378, 293, 9, *CUBES[0]); cube(394, 293, 9, *CUBES[1]); cube(410, 293, 9, *CUBES[2])
 # timeout / crash: fallback -> final plan
 P("M420,271 V246 H487 V193", stroke="#555", sw=1.0, arrow=True)
-T(425, 264, "timeout / crash", 8, it=True, fit=(424, 488))
+x_to = T(425, 264, "timeout /", 8, it=True, fit=(424, 488))[1]
+T(x_to + tw(" ", 8, True), 264.01, "crash", 8, it=True, fit=(424, 488))  # own baseline after the italic / (see "reflect")
 # self-check
 R(452, 268, 54, 15, fill="#fff", stroke="#555", sw=0.7, rx=3)
 T(479, 278.8, "Self-check", 8, "middle", fit=(453, 505))

@@ -20,15 +20,15 @@ Gangyi Zhang<sup>1</sup>, Zhuolin Li<sup>2</sup>, Junyi Liu<sup>2</sup>, Qinzhe 
 
 Official implementation of the paper *TPCAgent: Confining the Language Model to Translation for Verified Open-Ended Travel Planning*.
 
-**1st place, the 2nd Travel Itinerary Planning Challenge for AI Agent (TPC@IJCAI2026), held at IJCAI-ECAI 2026.** TPCAgent is a neuro-symbolic travel planner for the [ChinaTravel](https://github.com/LAMDA-NeSy/ChinaTravel) benchmark: the language model only translates a free-text request into a constraint program and corrects that program, and every step after that is deterministic and independently verified.
+**1st place, the 2nd Travel Itinerary Planning Challenge for AI Agent (TPC@IJCAI2026), held at IJCAI-ECAI 2026.** TPCAgent is a neuro-symbolic travel planner for the [ChinaTravel](https://github.com/LAMDA-NeSy/ChinaTravel) benchmark: the language model only translates a free-text request into a constraint program and corrects that program, and every step after that is deterministic and independently verifiable.
 
 
 ## 🌟 Highlights
-- **The language model only translates**: four stages carry a request to a plan: request interpretation, constraint stabilization, symbolic planning, and verified refinement. Only the first uses the language model.
+- **The language model only translates**: four stages carry a request to a plan: request interpretation, constraint stabilization, symbolic planning, and verified refinement. Only the first two use the language model, and there only to produce and correct the constraint program.
 - **Text-anchored clause verifier**: the request text, not the model output, is the authority for templated clause families, so polarity inversions, dropped exclusion lists and mis-scoped budget accumulators are corrected before planning.
 - **Gated repair battery**: a memoized depth-first search with slack-aware ranking builds the itinerary; four feasibility repairs and twelve soft-metric stages follow, each gated by an acceptance test matched to the defect it repairs, inside a crash-isolated execution layer.
-- **Familiarization split**: **97.70** Overall on 100 queries (**95.69** averaged over four re-runs); an ablation raises feasibility from **62 to 91** without changing the search code.
-- **Held-out evaluation**: ranked **first at 37.04** Overall on the organizers' held-out requests, with a valid plan for every request. The held-out constraint-type set strictly extends the familiarization set, and the 24 added types carry 59% of its constraint mass.
+- **Familiarization split**: **97.70** Overall on 100 queries (**95.69** averaged over four re-runs); an in-sample ablation raises feasibility from **62 to 91** without changing the search code.
+- **Held-out evaluation**: ranked **first at 37.04** Overall on the organizers' held-out requests, with a structurally valid plan for every request. The held-out constraint-type set strictly extends the familiarization set, and the 24 added types carry 59% of its constraint mass.
 
 ## 📰 News
 - **[2026-12]** 📦 Code released.
@@ -40,7 +40,7 @@ Official implementation of the paper *TPCAgent: Confining the Language Model to 
 
 <div align="center">
   <img src="images/overview.png" width="95%" alt="Overview of TPCAgent">
-  <p><em>Figure 1: Overview of TPCAgent. (a) With reference fields stripped, the language model translates the request into a requirement list and then into a DSL program. (b) Checks, disjunction handling and the clause verifier, which re-reads the request text, stabilize it into the constraint program C. (c) Bundle enumeration and depth-first search, ordered by the slack-aware ranking h<sub>i</sub>, build a database-grounded itinerary; the dashed frame marks the base inherited from UrbanTrip. (d) Four feasibility repairs and twelve soft-metric stages, each gated against C. (e) Source-anchored polarity repair. The execution layer shards queries over up to eight crash-isolated workers.</em></p>
+  <p><em>Figure 1: Overview of TPCAgent. (a) With reference fields stripped, the language model translates the request into a requirement list and then into a DSL program. (b) Checks, disjunction handling and the clause verifier, which re-reads the request text, stabilize it into the constraint program C. (c) Bundle enumeration and depth-first search, ordered by the slack-aware ranking h<sub>i</sub>, build a database-grounded itinerary; the dashed frame marks the base inherited from UrbanTrip, although the joint bundle scoring and the search memoization inside it are new. (d) Four feasibility repairs and twelve soft-metric stages, each gated against C. (e) Source-anchored polarity repair. The execution layer shards queries over up to eight crash-isolated workers.</em></p>
 </div>
 
 
@@ -49,10 +49,10 @@ Official implementation of the paper *TPCAgent: Confining the Language Model to 
 <div align="center">
   <img src="images/failure_taxonomy.png" width="45%" alt="Failure taxonomy on the familiarization split">
   <img src="images/heldout_histogram.png" width="45%" alt="Unsatisfied constraints per held-out plan">
-  <p><em>Figure 2: (left) Failing familiarization queries fall from 20 to 9 to 7 to 2 across four configurations (PLANNER: a generated constraint fails; TRANSL: a reference constraint fails; ENV: schema or commonsense validation fails); (right) unsatisfied logical constraints per held-out plan, from the official per-query diagnostics (dashed line: 13.75, the mean number of executable constraints per query).</em></p>
+  <p><em>Figure 2 (paper Figs. 3 and 4): (left) Failing familiarization queries fall from 20 to 9 to 7 to 2 across four configurations (PLANNER: a generated constraint fails; TRANSL: every generated constraint holds but a reference constraint fails; ENV: schema or commonsense validation fails); the first bar is an intermediate run with an incomplete clause-verifier rule set (FPR 80), not a row of the ablation table below; (right) unsatisfied logical constraints per held-out plan, from the official per-query diagnostics (dashed line: 13.75, the mean number of executable constraints per query).</em></p>
 </div>
 
-### Cumulative ablation on the familiarization split (100 queries)
+### Cumulative ablation on the familiarization split (100 queries, in-sample)
 
 | Configuration (cumulative) | C-LPR | FPR | Overall |
 | :--- | :---: | :---: | :---: |
@@ -62,7 +62,7 @@ Official implementation of the paper *TPCAgent: Confining the Language Model to 
 | + numbered-register synthesis | 98.20 | 93 | 94.68 |
 | + local plan repair *(submitted)* | 99.82 | 98 | **97.70** |
 
-> *The search code is identical in every row. Four later re-runs of the submitted configuration, each from an empty translation cache, scored 95.87, 94.58, 96.49 and 95.80 (mean 95.69).*
+> *The search code is identical in every row. Row three also extends the repair battery and row five also changes the clause verifier and two soft-metric stages, so neither row isolates the component it is named after. Four later re-runs of the submitted configuration, each from an empty translation cache, scored 95.87, 94.58, 96.49 and 95.80 (mean 95.69).*
 
 ### Held-out evaluation (organizers' official scoring)
 
@@ -81,7 +81,7 @@ cd TPCAgent
 python -m pip install -r requirements.txt
 ```
 
-**Data** (not included; obtain from [ChinaTravel](https://github.com/LAMDA-NeSy/ChinaTravel) and the [competition site](https://chinatravel-competition.github.io/IJCAI2026/)): both `chinatravel/environment/database/` and `database_en/`, and `phase2_familiar_EN/` and `phase2_heldout_sim_EN/` under `chinatravel/data/en/`, with matching split files in `chinatravel/evaluation/default_splits/`.
+**Data** (not included; obtain from [ChinaTravel](https://github.com/LAMDA-NeSy/ChinaTravel) and the [competition site](https://chinatravel-competition.github.io/IJCAI2026/)): both `chinatravel/environment/database/` and `database_en/`, and the 100 [familiarization records](https://chinatravel-competition.github.io/IJCAI2026/TPC_IJCAI_2026_phase2_familiar_100_data.zip) as `chinatravel/data/en/phase2_familiar_EN/`, with their file names (without `.json`) listed one per line in `chinatravel/evaluation/default_splits/phase2_familiar.txt`. The `phase2_heldout_sim` split is not an official download: `python scripts/make_heldout_sim.py --src chinatravel/data/en/phase2_familiar_EN --split-src chinatravel/evaluation/default_splits/phase2_familiar.txt` builds it as an oracle-stripped copy of the familiarization split.
 
 **Model**: Qwen3.6-27B served through SGLang 0.5.10.post1. The paper's runs used two A800 GPUs (`TP=2`); allow roughly 60 GB or more of GPU memory for BF16 serving. The planner itself runs on CPU.
 
@@ -120,19 +120,21 @@ The expected output is `paper/analysis/heldout_type_analysis_output.txt`.
 
 **Figures.** `python3 paper/figures/gen_architecture.py paper/figures/architecture.svg` (Fig. 1), `python3 paper/figures/gen_failure_taxonomy.py` (Fig. 3), `python3 paper/figures/heldout_histogram.py` (Fig. 4).
 
-A new run is not guaranteed to reproduce the reported numbers exactly; the paper reports the run-to-run variation. The held-out score comes from the organizers' official evaluation and is not reproduced by these commands.
+A new run is not guaranteed to reproduce the reported numbers exactly; the paper reports the run-to-run variation. The held-out score comes from the organizers' official evaluation and is not reproduced by these commands. The evaluator (`eval_tpc.py`, `eval_with_oracle.py` and the code in `chinatravel/evaluation/`) is the one bundled with the submitted archive and tracks ChinaTravel `main` at commit `456b60a28ce0626875a968666c07094e3c90520e`.
 
 ## 📁 Repository Structure
 
 | Path | Contents |
 | :--- | :--- |
-| `chinatravel/agent/tpc_agent_penguins/` | TPCAgent: translation (`nl2sl_hybrid_*.py`, `prompts_*.py`), constraint stabilization (`dsl_canonicalizer.py`, `constraint_coverage.py`), symbolic planner (`v6.py`), gated repairs (`enrich/`), fallback plan |
-| `agent_env/` | Crash-isolated harness and configuration used for the paper's runs |
+| `chinatravel/agent/tpc_agent_penguins/` | TPCAgent: translation and reflection (`nl2sl_hybrid_*.py`, `prompts_*.py`), constraint stabilization (`dsl_canonicalizer.py`, `constraint_coverage.py`), symbolic planner (`v6.py`), gated repairs (`enrich/`), fallback plan |
+| `agent_env/` | ChinaTravel agent harness (upstream) with our crash-isolated supervisor, `tpcagent` runner and the configuration used for the paper's runs |
 | `scripts/validate_report.sh` | End-to-end reproduction: inference, then the official evaluator |
 | `docker/` | SGLang serving and container setup |
 | `chinatravel/` | ChinaTravel environment, loaders and evaluator (upstream) |
 | `paper/` | Sources of the paper's figures and the held-out constraint-type analysis |
 | `tests/` | Unit tests (`python -m pytest tests`, requires the databases) |
+
+Some source comments and docstrings predate the paper and are out of date (e.g., `tpc_agent.py` states a 45-second enrichment reserve; the code uses 60 seconds); where they differ from the paper, follow the paper.
 
 
 ## 📑 Citation
@@ -143,7 +145,6 @@ If you find TPCAgent useful in your research, please cite our work:
 @misc{zhang2026tpcagent,
   title={TPCAgent: Confining the Language Model to Translation for Verified Open-Ended Travel Planning},
   author={Zhang, Gangyi and Li, Zhuolin and Liu, Junyi and Wang, Qinzhe and Wang, Hanchen},
-  howpublished={1st place, the 2nd Travel Itinerary Planning Challenge for AI Agent (TPC@IJCAI2026), held at IJCAI-ECAI 2026},
   year={2026},
   url={https://github.com/zhanggangyi1224/TPCAgent}
 }
@@ -155,7 +156,7 @@ Our symbolic planner extends the champion solution of the DSL track of the first
 
 ## 📄 License
 
-This project is released under the [MIT License](LICENSE). Code inherited from ChinaTravel and UrbanTrip keeps its upstream MIT notice; the ChinaTravel datasets are released under CC BY 4.0 and are not redistributed here.
+This project is released under the [MIT License](LICENSE). Code inherited from ChinaTravel and UrbanTrip keeps its upstream MIT notice; the ChinaTravel datasets are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and are not redistributed here, except for the route-segment tables in `chinatravel/agent/tpc_agent_penguins/data/segments/`, which we precomputed from the ChinaTravel database (`scripts/build_urbantrip_segments.py`). A few unit-test fixtures adapt requests from the familiarization records and remain under their [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
 
 ---
 
